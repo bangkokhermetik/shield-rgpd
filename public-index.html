@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShieldRGPD • Audit & Nettoyage Numérique</title>
+    <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-blue-500 selection:text-white">
+
+    <div class="max-w-3xl mx-auto px-4 py-10">
+        <header class="text-center mb-10">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-4">
+                🔒 Architecture Zero-Log • 100% Conforme RGPD
+            </span>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-3">
+                Protégez vos données personnelles
+            </h1>
+            <p class="text-slate-400 max-w-xl mx-auto">
+                Vérifiez votre exposition en ligne via des sources officielles et exigez l'effacement de vos données auprès des entreprises.
+            </p>
+        </header>
+
+        <!-- Onglets -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800 mb-8">
+            <button onclick="switchTab('email')" id="tab-email" class="tab-btn bg-blue-600 text-white py-2.5 px-3 rounded-lg text-sm font-medium transition">
+                📧 E-mail
+            </button>
+            <button onclick="switchTab('phone')" id="tab-phone" class="tab-btn text-slate-400 hover:text-white py-2.5 px-3 rounded-lg text-sm font-medium transition">
+                📱 Téléphone
+            </button>
+            <button onclick="switchTab('password')" id="tab-password" class="tab-btn text-slate-400 hover:text-white py-2.5 px-3 rounded-lg text-sm font-medium transition">
+                🔑 Mot de passe
+            </button>
+            <button onclick="switchTab('rgpd')" id="tab-rgpd" class="tab-btn text-slate-400 hover:text-white py-2.5 px-3 rounded-lg text-sm font-medium transition">
+                🗑️ Effacement RGPD
+            </button>
+        </div>
+
+        <!-- 1. E-MAIL -->
+        <section id="panel-email" class="panel bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <h2 class="text-xl font-semibold text-white mb-2">Vérifier une adresse e-mail</h2>
+            <p class="text-sm text-slate-400 mb-5">Interroge l'API officielle <em>Have I Been Pwned</em> pour savoir si votre adresse apparaît dans une fuite publique.</p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input type="email" id="emailInput" placeholder="exemple@domaine.fr" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                <button onclick="checkEmail()" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-3 rounded-xl transition">Analyser</button>
+            </div>
+            <div id="emailResult" class="mt-5 hidden"></div>
+        </section>
+
+        <!-- 2. TÉLÉPHONE -->
+        <section id="panel-phone" class="panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <h2 class="text-xl font-semibold text-white mb-2">Audit d'un numéro de téléphone</h2>
+            <p class="text-sm text-slate-400 mb-5">Vérifie l'opérateur, la validité et propose les liens directs vers Bloctel et les annuaires.</p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input type="tel" id="phoneInput" placeholder="+33 6 12 34 56 78" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                <button onclick="checkPhone()" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-3 rounded-xl transition">Vérifier</button>
+            </div>
+            <div id="phoneResult" class="mt-5 hidden"></div>
+        </section>
+
+        <!-- 3. MOT DE PASSE -->
+        <section id="panel-password" class="panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <h2 class="text-xl font-semibold text-white mb-2">Tester un mot de passe (Zero-Knowledge)</h2>
+            <p class="text-sm text-slate-400 mb-5">Hachage SHA-1 exécuté uniquement dans votre navigateur. Aucun caractère ne transite en clair.</p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input type="password" id="pwdInput" placeholder="Saisissez un mot de passe..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                <button onclick="checkPassword()" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-3 rounded-xl transition">Tester</button>
+            </div>
+            <div id="pwdResult" class="mt-5 hidden"></div>
+        </section>
+
+        <!-- 4. EFFACEMENT RGPD -->
+        <section id="panel-rgpd" class="panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <h2 class="text-xl font-semibold text-white mb-2">Demande d'effacement RGPD (Article 17)</h2>
+            <p class="text-sm text-slate-400 mb-5">Recherchez une entreprise française et ouvrez votre messagerie avec un courrier juridique prêt à envoyer.</p>
+
+            <div class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Nom & Prénom</label>
+                        <input type="text" id="rgpdName" placeholder="Jean Dupont" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">E-mail ou téléphone à supprimer</label>
+                        <input type="text" id="rgpdIdentifier" placeholder="jean@email.fr / 06..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Filtrer l'annuaire des DPO</label>
+                    <input type="text" id="dpoSearch" onkeyup="filterDPO()" placeholder="Rechercher : Leboncoin, Orange, Free, SNCF, PagesJaunes..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white mb-2 focus:outline-none focus:border-blue-500">
+                    <select id="dpoSelect" size="5" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500"></select>
+                </div>
+
+                <button onclick="sendRGPD()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-xl transition">
+                    ✉️ Ouvrir ma messagerie avec la demande pré-remplie
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const dpoList = [
+            { name: "PagesJaunes / Solocal (Annuaire)", email: "dpo@solocal.com" },
+            { name: "Leboncoin", email: "dpo@leboncoin.fr" },
+            { name: "Orange France", email: "gestion-donnees.personnelles@orange.com" },
+            { name: "Free / Iliad", email: "dpo@iliad.fr" },
+            { name: "SFR", email: "dpo-sfr@sfr.com" },
+            { name: "Bouygues Telecom", email: "dpo@bouyguestelecom.fr" },
+            { name: "SNCF Connect", email: "dpo@sncf.fr" },
+            { name: "Fnac Darty", email: "dpo@fnacdarty.com" },
+            { name: "Cdiscount", email: "privacy@cdiscount.com" },
+            { name: "Doctolib", email: "dpo@doctolib.fr" },
+            { name: "Deezer", email: "dpo@deezer.com" },
+            { name: "Vinted", email: "dpo@vinted.fr" },
+            { name: "Autre entreprise (Saisie libre)", email: "custom" }
+        ];
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('bg-blue-600', 'text-white');
+                b.classList.add('text-slate-400');
+            });
+            document.getElementById(`panel-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('bg-blue-600', 'text-white');
+            activeBtn.classList.remove('text-slate-400');
+        }
+
+        function renderDPO(filter = '') {
+            const select = document.getElementById('dpoSelect');
+            select.innerHTML = '';
+            dpoList
+                .filter(item => item.name.toLowerCase().includes(filter.toLowerCase()))
+                .forEach((item, index) => {
+                    const opt = document.createElement('option');
+                    opt.value = item.email;
+                    opt.textContent = `${item.name} — (${item.email === 'custom' ? 'Entrer manuellement' : item.email})`;
+                    opt.className = "py-1.5 px-2 rounded hover:bg-slate-800 cursor-pointer";
+                    if (index === 0) opt.selected = true;
+                    select.appendChild(opt);
+                });
+        }
+        function filterDPO() { renderDPO(document.getElementById('dpoSearch').value); }
+        renderDPO();
+
+        async function checkEmail() {
+            const email = document.getElementById('emailInput').value.trim();
+            const resDiv = document.getElementById('emailResult');
+            if (!email) return;
+
+            resDiv.classList.remove('hidden');
