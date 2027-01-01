@@ -33,15 +33,17 @@ app.post('/api/check-email', async (req, res) => {
 
     if (EMAIL_API_KEY) {
         try {
-            const host = ['emailvalidation', 'abstractapi', 'com'].join('.');
-            const response = await fetch(`https://${host}/v1/?api_key=${EMAIL_API_KEY}&email=${encodeURIComponent(email)}`);
+            const host = ['api', 'apilayer', 'com'].join('.');
+            const response = await fetch(`https://${host}/email_verification/check?email=${encodeURIComponent(email)}`, {
+                headers: { 'apikey': EMAIL_API_KEY }
+            });
             const data = await response.json();
-            if (!response.ok || data.error) {
-                return res.status(400).json({ error: `AbstractAPI : ${data.error?.message || 'Clé invalide'}` });
+            if (!response.ok || data.message) {
+                return res.status(400).json({ error: `APILayer : ${data.message || 'Clé invalide'}` });
             }
             const alerts = [];
-            if (data.is_disposable_email?.value) alerts.push({ Name: 'Adresse jetable détectée', BreachDate: 'Actif', DataClasses: ['Risque spam / temporaire'] });
-            if (data.deliverability === 'UNDELIVERABLE') alerts.push({ Name: 'Adresse inexistante ou bloquée', BreachDate: 'Actif', DataClasses: ['Non délivrable'] });
+            if (data.disposable) alerts.push({ Name: 'Adresse jetable détectée', BreachDate: 'Actif', DataClasses: ['Risque spam / temporaire'] });
+            if (data.smtp_check === false || data.format_valid === false) alerts.push({ Name: 'Adresse inexistante ou invalide', BreachDate: 'Actif', DataClasses: ['Non délivrable'] });
             return res.json({ breaches: alerts });
         } catch (error) {
             return res.status(500).json({ error: `Erreur serveur : ${error.message}` });
@@ -74,21 +76,22 @@ app.post('/api/check-phone', async (req, res) => {
     }
 
     try {
-        const host = ['phonevalidation', 'abstractapi', 'com'].join('.');
-        const response = await fetch(`https://${host}/v1/?api_key=${PHONE_API_KEY}&phone=${encodeURIComponent(cleanPhone)}`);
+        const host = ['api', 'apilayer', 'com'].join('.');
+        const response = await fetch(`https://${host}/number_verification/validate?number=${encodeURIComponent(cleanPhone)}`, {
+            headers: { 'apikey': PHONE_API_KEY }
+        });
         const data = await response.json();
 
-        if (!response.ok || data.error) {
-            const msg = data.error?.message || data.message || JSON.stringify(data);
-            return res.status(400).json({ error: `AbstractAPI : ${msg}` });
+        if (!response.ok || data.message) {
+            return res.status(400).json({ error: `APILayer : ${data.message || 'Clé invalide'}` });
         }
 
         return res.json({
-            valid: data.phone_validation?.is_valid ?? data.valid ?? false,
-            format: data.phone_format?.international || data.format?.international || cleanPhone,
-            country: data.phone_location?.country_name || data.country?.name || 'Inconnu',
-            carrier: data.phone_carrier?.name || data.carrier || 'Non renseigné',
-            type: data.phone_carrier?.line_type || data.type || 'Standard'
+            valid: data.valid ?? false,
+            format: data.international_format || cleanPhone,
+            country: data.country_name || 'Inconnu',
+            carrier: data.carrier || 'Non renseigné',
+            type: data.line_type || 'Standard'
         });
     } catch (error) {
         return res.status(500).json({ error: `Erreur serveur : ${error.message}` });
