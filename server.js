@@ -31,6 +31,7 @@ app.post('/api/check-email', async (req, res) => {
 
 const urlLeak = 'https://leakcheck.io' + '/api/public?check=' + encodeURIComponent(email);
 const resLeak = await fetch(urlLeak);
+        if (resLeak.ok) {
   const jsonLeak = await resLeak.json();
   if (jsonLeak.success && Array.isArray(jsonLeak.sources)) {
     result.breaches.push(...jsonLeak.sources.map(item => ({ Name: item.name, BreachDate: item.date || 'Inconnue', DataClasses: jsonLeak.fields || [] })));
