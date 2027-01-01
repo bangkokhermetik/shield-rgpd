@@ -7,7 +7,7 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-const ABSTRACT_EMAIL_KEY = process.env.ABSTRACT_EMAIL_INTELLIGENCE_API_KEY || '';
+const ABSTRACT_EMAIL_KEY = process.env.ABSTRACT_EMAIL_INTELLIGENCE_API_KEY || process.env.EMAIL_API_KEY || '';
 const HIBP_API_KEY = process.env.HIBP_API_KEY || '';
 const PHONE_API_KEY = process.env.PHONE_API_KEY || '';
 
