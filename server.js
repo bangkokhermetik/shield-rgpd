@@ -46,6 +46,9 @@ app.post('/api/check-email', async (req, res) => {
         if (!response.ok) throw new Error('Erreur API HIBP');
 
         const data = await response.json();
+        if (!response.ok || data.error) {
+            return res.status(400).json({ error: data.error?.message || "Erreur AbstractAPI (" + response.status + ")" });
+        }
         return res.json({ breaches: data });
     } catch (error) {
         return res.status(500).json({ error: 'Impossible de vérifier cette adresse pour le moment.' });
