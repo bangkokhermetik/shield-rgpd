@@ -28,7 +28,7 @@ app.post('/api/check-email', async (req, res) => {
             if (response.status === 404) result.breaches = [];
             else if (response.ok) result.breaches = await response.json();
         }
-
+if (!result.breaches) result.breaches = [];
 const urlLeak = 'https://leakcheck.io' + '/api/public?check=' + encodeURIComponent(email);
 const resLeak = await fetch(urlLeak);
         if (resLeak.ok) {
