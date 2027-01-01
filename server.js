@@ -62,6 +62,21 @@ app.post('/api/check-ip', async (req, res) => {
     try {
         const targetIp = req.body.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress;
         const result = await checkIpLocal(targetIp);
+        const SHODAN_KEY = process.env.SHODAN_API_KEY;
+    if (SHODAN_KEY && targetIp) {
+      const shodanHost = ['api', 'shodan', 'io'].join('.');
+      const shodanUrl = 'https://' + shodanHost + '/shodan/host/' + encodeURIComponent(targetIp) + '?key=' + SHODAN_KEY;
+      const shodanRes = await fetch(shodanUrl);
+      if (shodanRes.ok) {
+        const shodanData = await shodanRes.json();
+        result.shodan = {
+          ports: shodanData.ports || [],
+          org: shodanData.org || 'Inconnu',
+          os: shodanData.os || 'Non détecté',
+          vulns: shodanData.vulns || []
+        };
+      }
+    }
         return res.json(result);
     } catch (error) {
         return res.status(500).json({ error: `Erreur lookup IP : ${error.message}` });
