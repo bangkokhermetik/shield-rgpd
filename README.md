@@ -12,7 +12,7 @@ Application web légère permettant de vérifier l'exposition d'une adresse e-ma
 ## 🚀 Installation locale
 1. Cloner le dépôt :
    ```bash
-   git clone https://github.com
+   git clone https://github.com/bangkokhermetik/shield-rgpd.git
    cd shield-rgpd
    ```
 2. Installer les dépendances :
