@@ -7,7 +7,7 @@ let ipLookupReader = null;
 
 async function initIpDatabase() {
     if (!ipLookupReader) {
-        const dbPath = path.join(__dirname, '../data/dbip-city-lite.mmdb');
+        const dbPath = path.join(__dirname, '../node_modules/dbip-city-lite/dbip-city-lite.mmdb');
         ipLookupReader = await maxmind.open(dbPath);
     }
 }
