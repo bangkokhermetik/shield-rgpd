@@ -29,6 +29,15 @@ app.post('/api/check-email', async (req, res) => {
             else if (response.ok) result.breaches = await response.json();
         }
 
+// Ajoutez uniquement ce bloc de 6 lignes dans votre route e-mail avant le res.json() :
+const resLeak = await fetch(`https://leakcheck.io{encodeURIComponent(email)}`);
+if (resLeak.ok) {
+  const jsonLeak = await resLeak.json();
+  if (jsonLeak.success && Array.isArray(jsonLeak.sources)) {
+    result.breaches.push(...jsonLeak.sources.map(item => ({ Name: item.name, BreachDate: item.date || 'Inconnue', DataClasses: jsonLeak.fields || [] })));
+  }
+}
+
         return res.json(result);
     } catch (error) {
         return res.status(500).json({ error: `Erreur vérification e-mail : ${error.message}` });
