@@ -35,17 +35,9 @@ app.post('/api/check-email', async (req, res) => {
     }
 
     try {
-        const response = await fetch(`https://haveibeenpwned.com{encodeURIComponent(email)}?truncateResponse=false`, {
-            headers: {
-                'hibp-api-key': HIBP_API_KEY,
-                'user-agent': 'ShieldRGPD-App'
-            }
-        });
-
-        if (response.status === 404) return res.json({ breaches: [] });
-        if (!response.ok) throw new Error('Erreur API HIBP');
-
+        const response = await fetch(`https://phoneintelligence.abstractapi.com/v1/?api_key=${PHONE_API_KEY}&phone=${encodeURIComponent(cleanPhone)}`);
         const data = await response.json();
+
         if (!response.ok || data.error) {
             return res.status(400).json({ error: data.error?.message || "Erreur AbstractAPI (" + response.status + ")" });
         }
