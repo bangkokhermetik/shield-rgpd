@@ -219,8 +219,8 @@
         }
 
         async function checkPassword() {
-            const pwd = document.getElementById('passwordInput').value;
-            const resDiv = document.getElementById('passwordResult');
+            const pwd = document.getElementById('pwdInput').value;
+            const resDiv = document.getElementById('pwdResult');
             if (!pwd) return;
             resDiv.classList.remove('hidden');
             const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(pwd));
