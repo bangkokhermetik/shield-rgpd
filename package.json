@@ -1,20 +1,17 @@
 {
   "name": "shield-rgpd",
   "version": "1.0.0",
-  "description": "Assistant de confidentialité et d'effacement RGPD sans stockage de données",
+  "description": "Application de verification RGPD, IP, Email et Telephone",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
-    "postinstall": "mkdir -p data && wget -q https://jsdelivr.net -O data/dbip-city-lite.mmdb.gz && gunzip -f data/dbip-city-lite.mmdb.gz"
-}
-
+    "start": "node server.js",
+    "postinstall": "mkdir -p data && curl -sL https://jsdelivr.net -o data/dbip-city-lite.mmdb.gz && gunzip -f data/dbip-city-lite.mmdb.gz"
   },
   "dependencies": {
-    "deep-email-validator": "^0.1.27",
-    "dotenv": "^16.3.1",
-    "express": "^4.18.2",
-    "express-rate-limit": "^7.1.5",
-    "libphonenumber-js": "^1.13.19",
-    "maxmind": "^5.1.1"
+    "deep-email-validator": "^0.1.24",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "libphonenumber-js": "^1.11.4",
+    "maxmind": "^4.3.22"
   }
 }
