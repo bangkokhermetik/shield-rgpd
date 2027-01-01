@@ -227,8 +227,8 @@
             const hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
             const prefix = hash.slice(0, 5), suffix = hash.slice(5);
             try {
-                const pwnedUrl = 'https://pwnedpasswords.com' + '/range/' + prefix;
-                const res = await fetch(pwnedUrl);
+                const pwnedHost = ['api', 'pwnedpasswords', 'com'].join('.');
+const res = await fetch('https://' + pwnedHost + '/range/' + prefix);
                 const text = await res.text();
                 const match = text.split('\n').find(line => line.startsWith(suffix));
                 if (match) {
