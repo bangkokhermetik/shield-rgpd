@@ -227,6 +227,34 @@
             }
         }
 
+        
+        async function checkIP() {
+            const ip = document.getElementById('ipInput').value.trim();
+            const resDiv = document.getElementById('ipResult');
+            if (!ip) return;
+            resDiv.classList.remove('hidden');
+            resDiv.innerHTML = '<p class="text-slate-400">Analyse IP en cours...</p>';
+            try {
+                const res = await fetch('/api/check-ip', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ip })
+                });
+                const data = await res.json();
+                if (data.error) {
+                    resDiv.innerHTML = `<p class="text-red-400 font-semibold">${data.error}</p>`;
+                    return;
+                }
+                const demoBadge = data.demo ? '<span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded ml-2">Mode Démo</span>' : '';
+                resDiv.innerHTML = `<div class="p-3 bg-slate-800 rounded border border-slate-700">
+                    <p class="font-semibold text-emerald-400">IP analysée : ${data.ip_address}${demoBadge}</p>
+                    <p class="text-sm text-slate-300 mt-1">Pays : ${data.country} (${data.city}) | FAI : ${data.isp} | VPN/Proxy : ${data.is_vpn ? 'Oui ⚠️' : 'Non ✅'}</p>
+                </div>`;
+            } catch (e) {
+                resDiv.innerHTML = '<p class="text-red-400">Erreur lors de la vérification IP.</p>';
+            }
+        }
+
         function generateRGPD() {
             const name = document.getElementById('rgpdName').value.trim();
             const contact = document.getElementById('rgpdContact').value.trim();
