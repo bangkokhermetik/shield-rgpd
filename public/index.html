@@ -23,7 +23,7 @@
         </header>
 
         <!-- Onglets -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800 mb-8">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800 mb-8">
             <button onclick="switchTab('email')" id="tab-email" class="tab-btn bg-blue-600 text-white py-2.5 px-3 rounded-lg text-sm font-medium transition">
                 📧 E-mail
             </button>
@@ -32,6 +32,9 @@
             </button>
             <button onclick="switchTab('password')" id="tab-password" class="tab-btn text-slate-400 hover:text-white py-2.5 px-3 rounded-lg text-sm font-medium transition">
                 🔑 Mot de passe
+            </button>
+            <button onclick="switchTab('ip')" id="tab-ip" class="tab-btn text-slate-400 hover:text-white py-2.5 px-3 rounded-lg text-sm font-medium transition">
+                🌐 Adresse IP
             </button>
             <button onclick="switchTab('rgpd')" id="tab-rgpd" class="tab-btn text-slate-400 hover:text-white py-2.5 px-3 rounded-lg text-sm font-medium transition">
                 🗑️ Effacement RGPD
@@ -69,6 +72,17 @@
                 <button onclick="checkPassword()" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-3 rounded-xl transition">Tester</button>
             </div>
             <div id="pwdResult" class="mt-5 hidden"></div>
+        </section>
+
+        <!-- 3.5. ADRESSE IP -->
+        <section id="panel-ip" class="panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <h2 class="text-xl font-semibold text-white mb-2">Audit d'une adresse IP</h2>
+            <p class="text-sm text-slate-400 mb-5">Vérifie la géolocalisation, le fournisseur d'accès (FAI) et la présence d'un VPN/Proxy.</p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input type="text" id="ipInput" placeholder="Ex: 8.8.8.8" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                <button onclick="checkIP()" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-3 rounded-xl transition">Vérifier IP</button>
+            </div>
+            <div id="ipResult" class="mt-5 hidden"></div>
         </section>
 
         <!-- 4. EFFACEMENT RGPD -->
