@@ -63,6 +63,45 @@ app.post('/api/check-phone', async (req, res) => {
     }
 });
 
+
+const ABSTRACT_IP_API_KEY = process.env.ABSTRACT_IP_API_KEY || "";
+
+app.post("/api/check-ip", async (req, res) => {
+    const ip = (req.body.ip || "").trim();
+    if (!ip) return res.status(400).json({ error: "Adresse IP requise." });
+
+    if (!ABSTRACT_IP_API_KEY) {
+        return res.json({
+            demo: true,
+            ip_address: ip,
+            country: "France",
+            city: "Paris",
+            isp: "Opérateur Fibre (Mode Démo)",
+            is_vpn: false
+        });
+    }
+
+    try {
+        const host = ["ip-intelligence", "abstractapi", "com"].join(".");
+        const response = await fetch(`https://${host}/v1/?api_key=${ABSTRACT_IP_API_KEY}&ip_address=${encodeURIComponent(ip)}`);
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+            return res.status(400).json({ error: `AbstractAPI IP : ${data.error?.message || "Clé ou IP invalide"}` });
+        }
+
+        return res.json({
+            ip_address: data.ip_address || ip,
+            country: data.location?.country || data.country || "Inconnu",
+            city: data.location?.city || data.city || "Inconnue",
+            isp: data.company?.name || data.connection?.isp_name || "Non renseigné",
+            is_vpn: data.security?.is_vpn ?? false
+        });
+    } catch (error) {
+        return res.status(500).json({ error: `Erreur serveur : ${error.message}` });
+    }
+});
+
 const PORT = process.env.PORT || 3000;
 if (require.main === module) app.listen(PORT, () => console.log(`ShieldRGPD actif sur http://localhost:${PORT}`));
 module.exports = app;
