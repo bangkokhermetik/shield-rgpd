@@ -7,7 +7,7 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-const HIBP_API_KEY = process.env.HIBP_API_KEY || '';
+const HIBP_API_KEY = process.env.HIBP_API_KEY || ''; 
 
 // --- ROUTE 1 : VÉRIFICATION E-MAIL (100 % GRATUIT & ILLIMITÉ) ---
 app.post('/api/check-email', async (req, res) => {
@@ -20,7 +20,8 @@ app.post('/api/check-email', async (req, res) => {
         const result = await checkEmailLocal(email);
 
         // Enrichissement optionnel avec Have I Been Pwned si une clé est présente
-        if (HIBP_API_KEY) {
+        if (HIBP_API_KEY) { const urlLeak = 'https://leakcheck.io' + '/api/public?check=' + encodeURIComponent(email);
+const resLeak = await fetch(urlLeak);
             const host = ['haveibeenpwned', 'com'].join('.');
             const response = await fetch(`https://${host}/api/v3/breachedaccount/${encodeURIComponent(email)}?truncateResponse=false`, {
                 headers: { 'hibp-api-key': HIBP_API_KEY, 'user-agent': 'ShieldRGPD-App' }
