@@ -20,8 +20,7 @@ app.post('/api/check-email', async (req, res) => {
         const result = await checkEmailLocal(email);
 
         // Enrichissement optionnel avec Have I Been Pwned si une clé est présente
-        if (HIBP_API_KEY) { const urlLeak = 'https://leakcheck.io' + '/api/public?check=' + encodeURIComponent(email);
-const resLeak = await fetch(urlLeak);
+        if (HIBP_API_KEY) {
             const host = ['haveibeenpwned', 'com'].join('.');
             const response = await fetch(`https://${host}/api/v3/breachedaccount/${encodeURIComponent(email)}?truncateResponse=false`, {
                 headers: { 'hibp-api-key': HIBP_API_KEY, 'user-agent': 'ShieldRGPD-App' }
@@ -32,7 +31,8 @@ const resLeak = await fetch(urlLeak);
 
 // Ajoutez uniquement ce bloc de 6 lignes dans votre route e-mail avant le res.json() :
 const resLeak = await fetch(`https://leakcheck.io{encodeURIComponent(email)}`);
-if (resLeak.ok) {
+const urlLeak = 'https://leakcheck.io' + '/api/public?check=' + encodeURIComponent(email);
+const resLeak = await fetch(urlLeak);
   const jsonLeak = await resLeak.json();
   if (jsonLeak.success && Array.isArray(jsonLeak.sources)) {
     result.breaches.push(...jsonLeak.sources.map(item => ({ Name: item.name, BreachDate: item.date || 'Inconnue', DataClasses: jsonLeak.fields || [] })));
