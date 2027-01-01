@@ -7,6 +7,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 const HIBP_API_KEY = process.env.HIBP_API_KEY || '';
+const EMAIL_API_KEY = process.env.EMAIL_API_KEY || '';
 const PHONE_API_KEY = process.env.PHONE_API_KEY || '';
 
 app.post('/api/check-email', async (req, res) => {
@@ -15,32 +16,42 @@ app.post('/api/check-email', async (req, res) => {
         return res.status(400).json({ error: 'Adresse e-mail invalide.' });
     }
 
-    if (!HIBP_API_KEY) {
-        return res.json({
-            demo: true,
-            breaches: [
-                { Name: 'ExempleFuite2024', BreachDate: '2024-03-15', DataClasses: ['Emails', 'Mots de passe'] }
-            ]
-        });
+    if (HIBP_API_KEY) {
+        try {
+            const host = ['haveibeenpwned', 'com'].join('.');
+            const response = await fetch(`https://${host}/api/v3/breachedaccount/${encodeURIComponent(email)}?truncateResponse=false`, {
+                headers: { 'hibp-api-key': HIBP_API_KEY, 'user-agent': 'ShieldRGPD-App' }
+            });
+            if (response.status === 404) return res.json({ breaches: [] });
+            if (!response.ok) return res.status(response.status).json({ error: `Erreur HIBP (${response.status})` });
+            const breaches = await response.json();
+            return res.json({ breaches });
+        } catch (error) {
+            return res.status(500).json({ error: `Erreur serveur : ${error.message}` });
+        }
     }
 
-    try {
-        const host = ['haveibeenpwned', 'com'].join('.');
-        const response = await fetch(`https://${host}/api/v3/breachedaccount/${encodeURIComponent(email)}?truncateResponse=false`, {
-            headers: {
-                'hibp-api-key': HIBP_API_KEY,
-                'user-agent': 'ShieldRGPD-App'
+    if (EMAIL_API_KEY) {
+        try {
+            const host = ['emailvalidation', 'abstractapi', 'com'].join('.');
+            const response = await fetch(`https://${host}/v1/?api_key=${EMAIL_API_KEY}&email=${encodeURIComponent(email)}`);
+            const data = await response.json();
+            if (!response.ok || data.error) {
+                return res.status(400).json({ error: `AbstractAPI : ${data.error?.message || 'Clé invalide'}` });
             }
-        });
-
-        if (response.status === 404) return res.json({ breaches: [] });
-        if (!response.ok) return res.status(response.status).json({ error: `Erreur HIBP (${response.status})` });
-
-        const breaches = await response.json();
-        return res.json({ breaches });
-    } catch (error) {
-        return res.status(500).json({ error: `Erreur serveur : ${error.message}` });
+            const alerts = [];
+            if (data.is_disposable_email?.value) alerts.push({ Name: 'Adresse jetable détectée', BreachDate: 'Actif', DataClasses: ['Risque spam / temporaire'] });
+            if (data.deliverability === 'UNDELIVERABLE') alerts.push({ Name: 'Adresse inexistante ou bloquée', BreachDate: 'Actif', DataClasses: ['Non délivrable'] });
+            return res.json({ breaches: alerts });
+        } catch (error) {
+            return res.status(500).json({ error: `Erreur serveur : ${error.message}` });
+        }
     }
+
+    return res.json({
+        demo: true,
+        breaches: [{ Name: 'ExempleFuite2024', BreachDate: '2024-03-15', DataClasses: ['Emails', 'Mots de passe'] }]
+    });
 });
 
 app.post('/api/check-phone', async (req, res) => {
@@ -63,7 +74,7 @@ app.post('/api/check-phone', async (req, res) => {
     }
 
     try {
-        const host = ['phoneintelligence', 'abstractapi', 'com'].join('.');
+        const host = ['phonevalidation', 'abstractapi', 'com'].join('.');
         const response = await fetch(`https://${host}/v1/?api_key=${PHONE_API_KEY}&phone=${encodeURIComponent(cleanPhone)}`);
         const data = await response.json();
 
