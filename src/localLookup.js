@@ -1,5 +1,7 @@
 const maxmind = require('maxmind');
 const path = require('path');
+const fs = require('fs');
+const zlib = require('zlib');
 const { validate } = require('deep-email-validator');
 const { parsePhoneNumberFromString } = require('libphonenumber-js');
 
@@ -7,8 +9,16 @@ let ipLookupReader = null;
 
 async function initIpDatabase() {
     if (!ipLookupReader) {
-        const dbPath = path.join(__dirname, '../node_modules/dbip-city-lite/dbip-city-lite.mmdb');
-        ipLookupReader = await maxmind.open(dbPath);
+        const gzPath = path.join(__dirname, '../node_modules/dbip-city-lite/dbip-city-lite.mmdb.gz');
+        const mmdbPath = path.join('/tmp', 'dbip-city-lite.mmdb');
+
+        if (!fs.existsSync(mmdbPath)) {
+            const compressed = fs.readFileSync(gzPath);
+            const decompressed = zlib.gunzipSync(compressed);
+            fs.writeFileSync(mmdbPath, decompressed);
+        }
+
+        ipLookupReader = await maxmind.open(mmdbPath);
     }
 }
 
@@ -41,7 +51,7 @@ async function checkEmailLocal(email) {
         validateMx: true,
         validateTypo: true,
         validateDisposable: true,
-        validateSMTP: false // Désactivé car Render bloque le port 25 sortant
+        validateSMTP: false
     });
 
     return {
@@ -49,14 +59,13 @@ async function checkEmailLocal(email) {
         valid: result.valid,
         reason: result.reason || 'valid',
         is_disposable: !result.validators?.disposable?.valid,
-        mx_found: result.validators?.mx?.valid,
-        smtp_check: result.validators?.smtp?.valid
+        mx_found: result.validators?.mx?.valid
     };
 }
 
 // 3. Lookup Téléphone gratuit & illimité
 function checkPhoneLocal(phone) {
-    const parsed = parsePhoneNumberFromString(phone, 'FR'); // 'FR' par défaut si pas d'indicatif +33
+    const parsed = parsePhoneNumberFromString(phone, 'FR');
     if (!parsed || !parsed.isValid()) {
         return { phone, valid: false, message: 'Numéro invalide.' };
     }
@@ -64,7 +73,7 @@ function checkPhoneLocal(phone) {
         phone: parsed.formatInternational(),
         valid: true,
         country: parsed.country,
-        type: parsed.getType() || 'INCONNU' // MOBILE, FIXED_LINE, etc.
+        type: parsed.getType() || 'INCONNU'
     };
 }
 
