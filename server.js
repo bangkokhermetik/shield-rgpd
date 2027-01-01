@@ -76,18 +76,28 @@ app.post('/api/check-phone', async (req, res) => {
     }
 
     try {
-        const response = await fetch(`https://abstractapi.com{PHONE_API_KEY}&phone=${encodeURIComponent(cleanPhone)}`);
-        const data = await response.json();
+        let response = await fetch(`https://phonevalidation.abstractapi + 'com/v1/?api_key=${PHONE_API_KEY}&phone=${encodeURIComponent(cleanPhone)}`);
+        let data = await response.json();
+
+        if (!response.ok || data.error) {
+            response = await fetch(`https://phoneintelligence.abstractapi + 'com/v1/?api_key=${PHONE_API_KEY}&phone=${encodeURIComponent(cleanPhone)}`);
+            data = await response.json();
+        }
+
+        if (!response.ok || data.error) {
+            const msg = data.error?.message || data.message || JSON.stringify(data);
+            return res.status(400).json({ error: `AbstractAPI : ${msg}` });
+        }
 
         return res.json({
-            valid: data.valid,
-            format: data.format?.international || cleanPhone,
-            country: data.country?.name || 'Inconnu',
-            carrier: data.carrier || 'Non renseigné',
-            type: data.type || 'Standard'
+            valid: data.valid ?? data.phone_validation?.is_valid ?? false,
+            format: data.format?.international || data.phone_format?.international || cleanPhone,
+            country: data.country?.name || data.phone_location?.country_name || 'Inconnu',
+            carrier: data.carrier || data.phone_carrier?.name || 'Non renseigné',
+            type: data.type || data.phone_carrier?.line_type || 'Standard'
         });
     } catch (error) {
-        return res.status(500).json({ error: 'Erreur lors de la vérification du numéro.' });
+        return res.status(500).json({ error: `Erreur serveur : ${error.message}` });
     }
 });
 
