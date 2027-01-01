@@ -76,11 +76,11 @@ app.post('/api/check-phone', async (req, res) => {
     }
 
     try {
-        let response = await fetch(`https://phonevalidation.abstractapi + 'com/v1/?api_key=${PHONE_API_KEY}&phone=${encodeURIComponent(cleanPhone)}`);
+        let response = await fetch(`https://phonevalidation.abstractapi.com/v1/?api_key=${PHONE_API_KEY}&phone=${encodeURIComponent(cleanPhone)}`);
         let data = await response.json();
 
         if (!response.ok || data.error) {
-            response = await fetch(`https://phoneintelligence.abstractapi + 'com/v1/?api_key=${PHONE_API_KEY}&phone=${encodeURIComponent(cleanPhone)}`);
+            response = await fetch(`https://phoneintelligence.abstractapi.com/v1/?api_key=${PHONE_API_KEY}&phone=${encodeURIComponent(cleanPhone)}`);
             data = await response.json();
         }
 
