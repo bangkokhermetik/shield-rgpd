@@ -260,10 +260,11 @@
                     return;
                 }
                 const demoBadge = data.demo ? '<span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded ml-2">Mode Démo</span>' : '';
-const shodanHtml = data.shodan ? `<p class="text-sm text-amber-300 mt-1">Shodan (${data.shodan.org || 'Inconnu'}) — Ports : ${(data.shodan.ports && data.shodan.ports.length) ? data.shodan.ports.join(', ') : 'Aucun'} ${(data.shodan.vulns && data.shodan.vulns.length) ? '| Failles : ' + data.shodan.vulns.join(', ') : ''}</p>` : '';                resDiv.innerHTML = `<div class="p-3 bg-slate-800 rounded border border-slate-700">
-                    <p class="font-semibold text-emerald-400">IP analysée : ${data.ip_address}${demoBadge}</p>
-                    <p class="text-sm text-slate-300 mt-1">Pays : ${data.country} (${data.city}) | FAI : ${data.isp} | VPN/Proxy : ${data.is_vpn ? 'Oui ⚠️' : 'Non ✅'}</p>${shodanHtml}
-                </div>`;
+        const shodanHtml = data.shodan ? `<p class="text-sm text-amber-300 mt-1">Shodan (${data.shodan.org || 'Inconnu'}) — Ports : ${(data.shodan.ports && data.shodan.ports.length) ? data.shodan.ports.join(', ') : 'Aucun'}</p>` : '';
+        resDiv.innerHTML = `<div class="p-3 bg-slate-800 rounded border border-slate-700">
+          <p class="font-semibold text-emerald-400">IP analysée : ${data.ip_address}${demoBadge}</p>
+          <p class="text-sm text-slate-300 mt-1">Pays : ${data.country} (${data.city}) | FAI : ${data.isp}</p>${shodanHtml}
+        </div>`;
             } catch (e) {
                 resDiv.innerHTML = '<p class="text-red-400">Erreur lors de la vérification IP.</p>';
             }
